@@ -3,7 +3,7 @@
 # "Weightless" is a High Performance Asynchronous Networking Library. See http://weightless.io
 #
 # Copyright (C) 2006-2011 Seek You Too (CQ2) http://www.cq2.nl
-# Copyright (C) 2011-2013, 2015, 2020-2021 Seecr (Seek You Too B.V.) https://seecr.nl
+# Copyright (C) 2011-2013, 2015, 2020-2021, 2026 Seecr (Seek You Too B.V.) https://seecr.nl
 # Copyright (C) 2015 Koninklijke Bibliotheek (KB) http://www.kb.nl
 #
 # This file is part of "Weightless"
@@ -27,10 +27,8 @@
 from unittest import TestCase
 from seecr.test.portnumbergenerator import PortNumberGenerator
 
-from socket import socket
+from socket import socket, SOL_SOCKET, SO_ACCEPTCONN
 from seecr.test import CallTrace
-from os import system
-from subprocess import Popen, PIPE
 
 from weightless.http import Acceptor
 
@@ -51,11 +49,10 @@ class AcceptorTest(TestCase):
         self.assertEqual('addReader', reactor.calledMethods[0].name)
         sok = reactor.calledMethods[0].args[0]
         try:
-            with Popen(['netstat', '--numeric', '--listening', '--tcp'], stdout=PIPE, stderr=PIPE) as p:
-                out, _ = p.communicate()
+            self.assertEqual(self.port, sok.getsockname()[1])
+            self.assertEqual(1, sok.getsockopt(SOL_SOCKET, SO_ACCEPTCONN))
         finally:
             sok.close()
-        self.assertTrue(str(self.port).encode() in out, out)
         callback = reactor.calledMethods[0].args[1]
         self.assertTrue(callable(callback))
 

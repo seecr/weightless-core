@@ -3,7 +3,7 @@
 # "Weightless" is a High Performance Asynchronous Networking Library. See http://weightless.io
 #
 # Copyright (C) 2006-2011 Seek You Too (CQ2) http://www.cq2.nl
-# Copyright (C) 2011-2013, 2015, 2020-2021 Seecr (Seek You Too B.V.) https://seecr.nl
+# Copyright (C) 2011-2013, 2015, 2020-2021, 2026 Seecr (Seek You Too B.V.) https://seecr.nl
 # Copyright (C) 2015 Koninklijke Bibliotheek (KB) http://www.kb.nl
 #
 # This file is part of "Weightless"
@@ -29,7 +29,6 @@ from seecr.test import CallTrace
 from seecr.test.portnumbergenerator import PortNumberGenerator
 
 from socket import socket, AF_INET, SOCK_DGRAM
-from subprocess import Popen, PIPE
 
 from weightless.udp import Acceptor
 
@@ -41,10 +40,10 @@ class UdpAcceptorTest(TestCase):
         Acceptor(reactor, port, lambda sok: lambda: None)
         self.assertEqual('addReader', reactor.calledMethods[0].name)
         sok = reactor.calledMethods[0].args[0]
-        with Popen(['netstat', '--numeric', '--listening', '--udp'], stdout=PIPE, stderr=PIPE) as proc:
-            out, _ = proc.communicate()
-        self.assertTrue(str(port) in out.decode(), out.decode())
-        sok.close()
+        try:
+            self.assertEqual(('0.0.0.0', port), sok.getsockname())
+        finally:
+            sok.close()
         callback = reactor.calledMethods[0].args[1]
         self.assertTrue(callable(callback))
 
