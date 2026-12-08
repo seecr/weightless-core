@@ -3,7 +3,7 @@
 # "Weightless" is a High Performance Asynchronous Networking Library. See http://weightless.io
 #
 # Copyright (C) 2006-2011 Seek You Too (CQ2) http://www.cq2.nl
-# Copyright (C) 2011-2012, 2015, 2018-2021 Seecr (Seek You Too B.V.) https://seecr.nl
+# Copyright (C) 2011-2012, 2015, 2018-2021, 2026 Seecr (Seek You Too B.V.) https://seecr.nl
 # Copyright (C) 2015 Koninklijke Bibliotheek (KB) http://www.kb.nl
 #
 # This file is part of "Weightless"
@@ -98,7 +98,7 @@ def _compose(initial, stepping):
                 if exception[0] == GeneratorExit:
                     generator.close()
                     raise exception[1]
-                response = generator.throw(*exception)
+                response = generator.throw(exception[1].with_traceback(exception[2]))
                 exception = None
             else:
                 message = messages.pop(0)

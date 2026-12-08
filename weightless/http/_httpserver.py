@@ -4,7 +4,7 @@
 # "Weightless" is a High Performance Asynchronous Networking Library. See http://weightless.io
 #
 # Copyright (C) 2006-2011 Seek You Too (CQ2) http://www.cq2.nl
-# Copyright (C) 2011-2012, 2014-2015, 2018-2021 Seecr (Seek You Too B.V.) https://seecr.nl
+# Copyright (C) 2011-2012, 2014-2015, 2018-2021, 2026 Seecr (Seek You Too B.V.) https://seecr.nl
 #
 # This file is part of "Weightless"
 #
@@ -400,7 +400,7 @@ class HttpHandler(object):
                 sys.stderr.write('Error while sending data "{0} ..."\n'.format(data[:120]))
                 sys.stderr.flush()
             try:
-                self._handler.throw(*original_exc)
+                self._handler.throw(original_exc[1])
             except StopIteration:
                 pass
             self._closeConnection()
